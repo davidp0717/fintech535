@@ -1,11 +1,101 @@
 {
-  "generated_at": "2026-12-07T13:03:01.449440+00:00",
-  "as_of": "2026-12-04",
-  "for": "2026-12-07",
+  "generated_at": "2026-12-08T14:11:50.816753+00:00",
+  "as_of": "2026-12-07",
+  "for": "2026-12-08",
   "ric": "GOOGL.O",
   "conid": 208813720,
-  "status": "blocked",
-  "reason": "Refresh failed (ValueError). Orders cleared; inspect the workflow.",
+  "status": "no_order",
+  "reason": "No new upward crossover on the latest completed session.",
   "orders": [],
-  "series": []
+  "series": [
+    {
+      "date": "2026-11-06",
+      "close": 283.93
+    },
+    {
+      "date": "2026-11-09",
+      "close": 286.01
+    },
+    {
+      "date": "2026-11-10",
+      "close": 284.92
+    },
+    {
+      "date": "2026-11-11",
+      "close": 290.63
+    },
+    {
+      "date": "2026-11-12",
+      "close": 295.35
+    },
+    {
+      "date": "2026-11-13",
+      "close": 292.52
+    },
+    {
+      "date": "2026-11-16",
+      "close": 281.26
+    },
+    {
+      "date": "2026-11-17",
+      "close": 277.6
+    },
+    {
+      "date": "2026-11-18",
+      "close": 279.2
+    },
+    {
+      "date": "2026-11-19",
+      "close": 271.02
+    },
+    {
+      "date": "2026-11-20",
+      "close": 264.0
+    },
+    {
+      "date": "2026-11-23",
+      "close": 279.53
+    },
+    {
+      "date": "2026-11-24",
+      "close": 276.58
+    },
+    {
+      "date": "2026-11-25",
+      "close": 270.98
+    },
+    {
+      "date": "2026-11-27",
+      "close": 272.44
+    },
+    {
+      "date": "2026-11-30",
+      "close": 291.78
+    },
+    {
+      "date": "2026-12-01",
+      "close": 296.6
+    },
+    {
+      "date": "2026-12-02",
+      "close": 288.49
+    },
+    {
+      "date": "2026-12-03",
+      "close": 287.74
+    },
+    {
+      "date": "2026-12-04",
+      "close": 281.75
+    },
+    {
+      "date": "2026-12-07",
+      "close": 283.98
+    }
+  ],
+  "close": 283.98,
+  "sma5": 287.712,
+  "sma20": 282.619,
+  "previous_sma5": 289.272,
+  "previous_sma20": 282.6165
 }
