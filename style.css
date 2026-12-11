@@ -68,3 +68,24 @@ select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
 .wheel #wheel-greeks td { width: 41%; min-width: 180px; }
 .wheel .event-link { border: 0; color: #194e73; text-decoration: underline; padding: 0 6px; min-height: 32px; }
 @media (max-width: 600px) { .wheel .ledger-control { align-items: flex-start; flex-direction: column; } .wheel select, .wheel input { max-width: 100%; } }
+
+/* Final Project uses the same plain academic layout with light summary cards and badges. */
+.final-project .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0 22px; }
+.final-project .kpi-card { border: 1px solid #d5dde3; border-top: 3px solid #194e73; padding: 12px 14px; background: #fafcfd; }
+.final-project .kpi-label { font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.03em; }
+.final-project .kpi-value { font-size: 22px; font-weight: bold; color: #194e73; margin: 4px 0 2px; }
+.final-project .kpi-sub { font-size: 12px; color: #555; }
+.final-project .finding { border-left: 3px solid #194e73; padding-left: 14px; margin: 14px 0; }
+.final-project .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; }
+.final-project .badge-long { background: #e3f2e8; color: #175c34; }
+.final-project .badge-put { background: #e6f0fa; color: #194e73; }
+.final-project .badge-cash { background: #eef1f4; color: #4a5560; }
+.final-project .badge-warn { background: #fff3d6; color: #7a5200; }
+.final-project .badge-fail { background: #fbe9e7; color: #9c2b1c; }
+.final-project pre { overflow-x: auto; padding: 12px; background: #f1f4f6; font-size: 13px; }
+.final-project .inline-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 12px 0; }
+.final-project .greeks-table th, .final-project .greeks-table td { white-space: normal; min-width: 150px; }
+.final-project tr.highlight-row { background: #eef5fa; font-weight: bold; }
+.final-project .num { text-align: right; font-variant-numeric: tabular-nums; }
+.final-project .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 720px) { .final-project .two-col { grid-template-columns: 1fr; } }
