@@ -1,17 +1,13 @@
 {
-  "generated_at": "2026-12-11T03:19:07.979809+00:00",
-  "as_of": "2026-12-10",
-  "for": "2026-12-11",
+  "generated_at": "2026-12-12T03:17:45.580395+00:00",
+  "as_of": "2026-12-11",
+  "for": "2026-12-14",
   "ric": "GOOGL.O",
   "conid": 208813720,
   "status": "no_order",
   "reason": "No new upward crossover on the latest completed session.",
   "orders": [],
   "series": [
-    {
-      "date": "2026-11-11",
-      "close": 290.63
-    },
     {
       "date": "2026-11-12",
       "close": 295.35
@@ -91,11 +87,15 @@
     {
       "date": "2026-12-10",
       "close": 268.34
+    },
+    {
+      "date": "2026-12-11",
+      "close": 264.8
     }
   ],
-  "close": 268.34,
-  "sma5": 278.544,
-  "sma20": 280.8905,
-  "previous_sma5": 282.424,
-  "previous_sma20": 282.005
+  "close": 264.8,
+  "sma5": 275.154,
+  "sma20": 279.36299999999994,
+  "previous_sma5": 278.544,
+  "previous_sma20": 280.8905
 }
