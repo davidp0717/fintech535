@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="FINTECH 535 Final Project Capstone: 11-year (2016-2026) full 22-product U.S. commodity equal-factor core and VRP-gated wheel strategy uniting Assignments 1-6.">
+  <meta name="description" content="FINTECH 535 Final Project: A simplified 22-commodity U.S. futures and options strategy combining trend, carry, cross-sectional value/skewness, and a 3-rule monthly options overlay.">
   <title>FINTECH 535 · Final Project</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.plot.ly/plotly-3.1.0.min.js" defer></script>
@@ -21,91 +21,120 @@
     <a href="final-project.html" aria-current="page">Final Project</a>
   </nav>
 
-  <h1>Final Project · Full U.S. commodity multi-factor &amp; VRP-gated wheel capstone</h1>
-  <p class="subtitle">11-Year Study (2016–2026) · 22 Liquid U.S. Commodity Futures &amp; CME/ICE Options Across All 5 Sectors · Metals, Energy, Grains &amp; Oilseeds, Softs, and Livestock</p>
+  <h1>Final Project · U.S. Commodity Futures &amp; Options Strategy</h1>
+  <p class="subtitle">11-Year Study (2016–2026) · 22 Liquid U.S. Commodity Futures &amp; CME/ICE Options Across 5 Sectors</p>
 
-  <p class="finding"><strong>Thesis.</strong> Across all 22 liquid U.S. commodity futures spanning metals, energy, grains, softs, and livestock over both deflationary (2016–2019) and inflationary (2020–2026) cycles, an unlevered equal-weight four-pillar core (25% base risk parity, 25% term-structure carry, 25% return skewness, and 25% 12-month value) budgeted equally across all five sectors under a 10% volatility cap—paired with a volatility-risk-premium (VRP) gated commodity wheel writing 20-delta covered calls on longs and 20-delta cash-secured puts in sideways regimes—earns higher compound returns at roughly double the Sharpe ratio and less than one-third the maximum drawdown of an equal-weight long commodity basket after costs.</p>
+  <p class="finding"><strong>Thesis.</strong> Across all 22 liquid U.S. commodity futures (Metals, Energy, Grains, Softs, and Livestock), combining three simple unlevered futures books (25% trend, 25% term-structure carry, and 50% cross-sectional skewness and value) with a three-rule monthly 20-delta options overlay delivers higher compound returns, more than double the Sharpe ratio, and less than one-quarter the maximum drawdown of a passive equal-weight commodity basket after trading costs.</p>
 
-  <p id="asof" role="status">Loading the latest 22-commodity daily tracker, proposed orders, and 11-year LSEG roll-adjusted verification…</p>
-  <noscript>Enable JavaScript to view the daily-updating charts, 22-market live state, 11-year LSEG exploration tables, and proposed order sheet.</noscript>
+  <p id="asof" role="status">Loading daily tracker and 11-year exchange study…</p>
+  <noscript>Enable JavaScript to view the daily charts and performance tables.</noscript>
 
-  <div id="kpi-strip" class="kpi-grid" aria-label="Key live metrics"></div>
+  <div id="kpi-strip" class="kpi-grid" aria-label="Key strategy metrics"></div>
 
-  <section aria-labelledby="universe-title">
-    <h2 id="universe-title">Full U.S. commodity universe (22 products · 5 equal-budget sectors) &amp; course integration</h2>
-    <p>Expanding from the initial six contracts to the <strong>full 22-product liquid U.S. exchange-traded universe</strong> (CME, COMEX, NYMEX, CBOT, and ICE Futures U.S.) and budgeting <strong>20% risk equally to each of the five sectors</strong> prevents the 11 agricultural markets (6 Grains + 5 Softs) from overwhelming Metals, Energy, and Livestock during ag bear markets—and lets all six FINTECH 535 assignments work inside one testable architecture:</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Live five-sector exposure and universe summary">
-      <table id="sector-table">
+  <section aria-labelledby="how-title">
+    <h2 id="how-title">How the Strategy Works &amp; How to Replicate It</h2>
+    <p>The strategy trades all <strong>22 major U.S. exchange-traded commodities</strong> (CME, COMEX, NYMEX, CBOT, and ICE Futures U.S.) organized into <strong>five equal-risk sectors</strong>: Metals (4), Energy (4), Grains &amp; Oilseeds (6), Softs (5), and Livestock (3). Giving each sector an equal 20% risk budget prevents the 11 agricultural markets from dominating Metals, Energy, and Livestock. Every signal uses data strictly through the prior close (<code>T − 1</code>) so there is zero look-ahead bias.</p>
+
+    <h3>Part 1 · Three Futures Sub-Portfolios (Unlevered 1.0× Cap)</h3>
+    <ol>
+      <li><strong>Trend Book (25% weight, Long/Cash):</strong> Buys a commodity only when it is in a clear uptrend (price above its 120-day moving average, 40-day MA above 120-day MA, positive 120-day return), not in steep contango (annualized carry ≥ −4%), and ranked in the top 35% of the universe by volatility-adjusted 6-month return. Each qualifying market receives a fixed inverse-volatility slot (<code>0.015 / 60-day vol</code>, capped at 10% per market). During choppy bear markets when few commodities trend, this book naturally holds cash.</li>
+      <li><strong>Carry Book (25% weight, Long-Tilted):</strong> Measures each market’s 21-day average annualized roll yield between the front-month (<code>c1</code>) and second-nearby (<code>c2</code>) futures contract, maps it smoothly to <code>[0, 1]</code> via <code>0.5 + 0.5 × tanh(6 × carry)</code>, and allocates 20% risk equally to each of the five sectors weighted by <code>1 / 60-day vol</code>. Tight backwardated markets receive full weight while oversupplied contango markets are scaled down.</li>
+      <li><strong>Cross-Sectional Book (50% weight, Market-Neutral Long/Short):</strong> Within the same five equal-risk sectors, ranks all 22 markets on two equal-weight factors: <strong>negative 252-day return skewness</strong> (avoiding lottery-like upside spikes that mean-revert) and <strong>negative 12-month volatility-adjusted return</strong> (buying commodities cheap relative to production cost and shorting stretched winners).</li>
+    </ol>
+    <p><strong>Portfolio Construction:</strong> The three books are summed at a <code>1 : 1 : 2</code> ratio (<code>0.40 × Trend + 0.40 × Carry + 0.80 × Cross-Section</code>), capped at <strong>1.0× total gross notional</strong> (no leverage), rebalanced weekly with a <strong>25% deadband</strong> (ignoring small same-side weight shifts to keep turnover low), and scaled down automatically whenever 20-day realized portfolio volatility exceeds <strong>10% annualized</strong>.</p>
+
+    <h3>Part 2 · Three Monthly 20-Delta Options Rules</h3>
+    <p>Once a month at the start of the trading month, we screen CME/ICE option implied volatility (<code>IV</code>) against 20-day realized futures volatility (<code>RV20</code>). We only trade when options are genuinely expensive (<code>VRP = IV − RV20 ≥ +2%</code>), cap exposure at <strong>two options per sector</strong>, hold contracts to monthly expiry, and use both the <strong>futures curve</strong> (<code>c1 − c2</code>) and the <strong>option IV curve</strong> (<code>IV_c1 − IV_c2</code>) to avoid selling calls into physical supply squeezes:</p>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Futures curve versus option IV curve decision matrix">
+      <table>
         <thead>
           <tr>
-            <th scope="col">U.S. Commodity Sector</th>
-            <th scope="col" class="num">Products</th>
-            <th scope="col" class="num">Long</th>
-            <th scope="col" class="num">Selective Short</th>
-            <th scope="col" class="num">Neutral Put Eligible</th>
-            <th scope="col" class="num">Live Net Weight</th>
-            <th scope="col" class="num">Sector Budget</th>
+            <th scope="col">Futures Curve (c1 − c2)</th>
+            <th scope="col">Option IV Curve (Front − Back)</th>
+            <th scope="col">Market Regime</th>
+            <th scope="col">Monthly 20-Delta Option Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Backwardation (tight supply)</td>
+            <td>Inverted (front IV ≥ back IV)</td>
+            <td><strong>Physical squeeze</strong></td>
+            <td><strong>Skip short calls.</strong> If Trend is flat, sell only a 20Δ Put below tight physical supply.</td>
+          </tr>
+          <tr>
+            <td>Backwardation (tight supply)</td>
+            <td>Normal (front IV &lt; back IV)</td>
+            <td><strong>Calm carry</strong></td>
+            <td>Sell 20Δ Covered Call on longs; sell 20Δ Strangle when Trend is flat and VRP ≥ 3%.</td>
+          </tr>
+          <tr>
+            <td>Contango (ample supply)</td>
+            <td>Inverted (front IV ≥ back IV)</td>
+            <td><strong>Fear / elevated near-term IV</strong></td>
+            <td>Sell 20Δ Covered Call on longs, 20Δ Covered Put on shorts, or 20Δ Strangle when flat (VRP ≥ 3%).</td>
+          </tr>
+          <tr>
+            <td>Contango (ample supply)</td>
+            <td>Normal (front IV &lt; back IV)</td>
+            <td><strong>Flat contango &amp; cheap IV</strong></td>
+            <td><strong>Skip all options</strong> (avoids low-payoff spread drag).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-scroll" style="margin-top:12px" tabindex="0" role="region" aria-label="Three futures books and options overlay summary">
+      <table id="books-table">
+        <thead>
+          <tr>
+            <th scope="col">Portfolio Component</th>
+            <th scope="col">Rule Summary</th>
+            <th scope="col" class="num">11Y Standalone Sharpe</th>
+            <th scope="col" class="num">2024–26 OOS Sharpe</th>
+            <th scope="col" class="num">Max Drawdown</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="note"><strong>Universe (22):</strong> <em>Metals (4)</em> Gold, Silver, Copper, Platinum · <em>Energy (4)</em> WTI crude, Natural gas, RBOB gasoline, Heating oil · <em>Grains &amp; Oilseeds (6)</em> Corn, Soybeans, Chicago wheat, KC wheat, Soybean oil, Soybean meal · <em>Softs (5)</em> Sugar, Coffee, Cocoa, Cotton, Orange juice · <em>Livestock (3)</em> Live cattle, Feeder cattle, Lean hogs.</p>
 
     <details>
-      <summary>How all six FINTECH 535 assignments map into this 2016–2026 capstone</summary>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Mapping of Assignments 1 through 6">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Course Assignment</th>
-              <th scope="col">Role in This 22-Commodity Strategy</th>
-              <th scope="col">11-Year Empirical Verdict</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><a href="index.html">Asgn 1 · Options Data</a></td>
-              <td>Quote-quality gate: require <code>BID &gt; 0</code>, spread ≤ 20% of midpoint, <code>OI &gt; 0</code>; never interpolate empty strikes.</td>
-              <td><span class="badge badge-long">Active gate</span></td>
-            </tr>
-            <tr>
-              <td><a href="covered-call.html">Asgn 2 · Covered Call</a></td>
-              <td><strong>Long-core overwrite:</strong> write ~20Δ monthly calls when <code>VRP ≥ +2%</code>, capped at 2/sector (<code>O4b</code>), sized by <code>V2e</code>.</td>
-              <td><span class="badge badge-long">Validated</span> (lifts Sh +0.804 → +0.876, OOS +1.003)</td>
-            </tr>
-            <tr>
-              <td><a href="poor-mans-covered-call.html">Asgn 3 · PMCC</a></td>
-              <td>Tested 6M ~75Δ diagonal call as defined-risk futures substitute + 4-way structural Greeks table.</td>
-              <td><span class="badge badge-warn">Optional only</span> (futures margin beats LEAPS theta/spreads)</td>
-            </tr>
-            <tr>
-              <td><a href="wheel.html">Asgn 4 · Wheel</a></td>
-              <td><strong>Neutral phase:</strong> sell ~20Δ cash-secured puts when sideways (<code>|3H trend| ≤ 0.35</code>) &amp; <code>VRP ≥ +2%</code>.</td>
-              <td><span class="badge badge-long">Validated</span> (278 tr, 88.8% win, standalone Sh +0.58)</td>
-            </tr>
-            <tr>
-              <td><a href="daily-prices.html">Asgn 5 · Daily Prices</a></td>
-              <td>Interactive LSEG OHLC candlestick + 63d/126d trend-rail + <code>c1/c2</code> curve slope inspector for all 22 products.</td>
-              <td><span class="badge badge-put">Integrated live</span></td>
-            </tr>
-            <tr>
-              <td><a href="nightly-orders.html">Asgn 6 · Nightly Orders</a></td>
-              <td>Daily GitHub Actions ticket generator writing 22 deterministic rows to <code>final-project/proposed_orders.json</code>.</td>
-              <td><span class="badge badge-put">Automated nightly</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <summary>Step-by-step replication guide (exact inputs, formulas, and Python outline)</summary>
+      <ol>
+        <li><strong>Data:</strong> Pull daily settlement history from October 2014 onward (giving one full year of warm-up before January 2016) for all 22 U.S. commodities. Use roll-adjusted excess-return series (e.g., Bloomberg Commodity subindices <code>.BCOM*</code>) for backtest P&amp;L so contract rolls do not distort returns, front/second-nearby futures (<code>c1</code>, <code>c2</code>) for carry and value signals, and continuous ATM CME/ICE implied volatility for option pricing. (Yahoo Finance nearby <code>=F</code> tickers work as a free daily carry-free tracker.)</li>
+        <li><strong>Signals (lagged 1 day):</strong> Compute 60-day realized volatility (clipped to <code>[8%, 140%]</code>), 40-day and 120-day moving averages, 120-day and 252-day returns, 252-day daily return skewness, and 21-day average annualized carry <code>((c1 − c2) / c2) × (12 / month_gap)</code>.</li>
+        <li><strong>Build the 3 books:</strong> Compute Trend weights, 5-sector Carry weights, and 5-sector Cross-Section weights using equal 20% sector risk budgets (<code>signal / vol60</code> divided by the sum of <code>1 / vol60</code> in each sector).</li>
+        <li><strong>Combine &amp; risk-manage:</strong> Sum <code>0.40 × Trend + 0.40 × Carry + 0.80 × Cross-Section</code>, cap total gross weight at <code>1.0</code>, rebalance weekly with a 25% deadband on same-side weight changes, and multiply by <code>min(1.0, 0.10 / portfolio_20d_vol)</code>.</li>
+        <li><strong>Run monthly options:</strong> On the first trading day of each month, solve Black-76 for ~20-delta strikes (clamped to 4%–15% OTM), apply the 2×2 curve filter above and a max-2-per-sector cap, mark to market daily using exchange IV, and settle at the next monthly rebalance.</li>
+        <li><strong>Transaction costs:</strong> Charge 5 bps per one-way futures notional change (tested at 10 bps and 15 bps) and 5 bps plus 5% of option premium half-spread on each option entry (tested at 2×). All scripts are open in <a href="https://github.com/davidp0717/fintech535/tree/main/final-project"><code>final-project/</code></a>.</li>
+      </ol>
+      <pre><code># Core 22-commodity replication outline (all signals shifted by 1 trading day)
+vol60     = rets.shift(1).rolling(60).std() * sqrt(252)
+ann_carry = (((c1 - c2) / c2) * (12 / gap_months)).shift(1).rolling(21).mean()
+skew_xs   = -((rets.shift(1).rolling(252).skew().rank(axis=1, pct=True) - 0.5) * 2)
+val_xs    = -((c2.pct_change(252).shift(1) / vol60).rank(axis=1, pct=True) - 0.5) * 2
+
+# 1. Trend (25%): MA40 > MA120, Price > MA120, 6M mom > 0, Carry >= -4%, Top 35%
+uptrend   = (px.shift(1) > ma120) & (ma40 > ma120) & (mom120 > 0)
+w_trend   = (uptrend & (ann_carry >= -0.04) & (rank(mom120 / vol60) >= 0.65)) * clip(0.015 / vol60, 0, 0.10)
+
+# 2. Carry (25%) & 3. Cross-Section (50%): 5 equal-risk sectors (20% each, inverse-vol)
+w_carry   = equal_5sector_weights(0.5 + 0.5 * tanh(6 * ann_carry), vol60)
+w_xs      = equal_5sector_weights(0.5 * skew_xs + 0.5 * val_xs, vol60)
+
+# Net, cap at 1.0x unlevered, weekly 25% deadband, and 10% realized vol cap
+w_net     = vol_cap_10pct(weekly_deadband_25pct(cap_gross_1x(0.40*w_trend + 0.40*w_carry + 0.80*w_xs)))</code></pre>
     </details>
   </section>
 
   <section aria-labelledby="tracker-title">
-    <h2 id="tracker-title">Daily signal tracker &amp; live 22-commodity portfolio</h2>
-    <p>The chart updates automatically every trading day via GitHub Actions using completed Yahoo Finance closes across all 22 U.S. commodities. View the five sector-average 63-session momentum curves or select any individual sector to inspect its constituent commodities.</p>
+    <h2 id="tracker-title">Daily Signal Tracker &amp; Live Exposure</h2>
+    <p>This chart refreshes automatically each weekday on GitHub Actions using completed Yahoo Finance daily closes across all 22 commodities. Switch between the five sector averages or inspect any single sector.</p>
     <div class="inline-controls">
-      <label>Daily chart view <select id="trend-sector-filter">
-        <option value="SECTORS">5 Sector Averages (clean overview)</option>
+      <label>Chart view <select id="trend-sector-filter">
+        <option value="SECTORS">5 Sector Averages</option>
         <option value="Metals">Metals (4)</option>
         <option value="Energy">Energy (4)</option>
         <option value="Grains">Grains &amp; Oilseeds (6)</option>
@@ -116,72 +145,17 @@
     </div>
     <div id="trend" class="backtest-chart" aria-label="Daily 63-session commodity momentum by sector"></div>
 
-    <h3>Live 22-commodity factor scores, regimes &amp; monthly target weights</h3>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Live 22-market factor scores and risk controls">
-      <table id="state-table">
+    <div class="table-scroll" style="margin-top:14px" tabindex="0" role="region" aria-label="Live five-sector exposure">
+      <table id="sector-table">
         <thead>
           <tr>
-            <th scope="col">Market</th>
             <th scope="col">Sector</th>
-            <th scope="col" class="num">3M</th>
-            <th scope="col" class="num">12M</th>
-            <th scope="col" class="num">1Y Skew</th>
-            <th scope="col" class="num">Factor Score</th>
-            <th scope="col" class="num">3H Trend</th>
-            <th scope="col" class="num">20d Vol</th>
-            <th scope="col">Phase</th>
-            <th scope="col" class="num">Weight</th>
-            <th scope="col">Options Overlay Action</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section aria-labelledby="candles-title">
-    <h2 id="candles-title">LSEG 22-commodity OHLC &amp; term-structure inspector (Assignment 5 pattern)</h2>
-    <p>Select any of the 22 U.S. commodities to view its LSEG exchange daily OHLC candlesticks (<code>c2</code>), 63-day and 126-day moving-average rails, and front-versus-second-month (<code>c1 − c2</code>) backwardation/contango curve slope.</p>
-    <div class="inline-controls">
-      <label>Commodity (22) <select id="candle-market"></select></label>
-      <span id="candle-meta" class="note"></span>
-    </div>
-    <div id="candle-chart" class="backtest-chart" aria-label="LSEG daily OHLC candlestick chart with moving averages"></div>
-  </section>
-
-  <section aria-labelledby="rules-title">
-    <h2 id="rules-title">Strategy algorithm (5 zero-tuned rules)</h2>
-    <ol>
-      <li><strong>Equal-25% Four-Pillar Commodity Core (<code>U7e</code>):</strong> Score each of the 22 commodities monthly with zero fitted weights: <code>25%</code> base inflation risk-parity + <code>25%</code> annualized front-to-second-month term-structure carry (<code>tanh(6 × carry)</code>) + <code>25%</code> cross-sectional return skewness (avoiding positively skewed lottery spikes, <em>Fernandez-Perez et al. 2018</em>) + <code>25%</code> 12-month spot value (mean reversion toward production cost, <em>Asness–Moskowitz–Pedersen 2013</em>). Clip asymmetrically to <code>[−0.50, +1.00]</code> so selective shorts trigger <em>only</em> when carry, skewness, and value all align negative. (The carry-free Yahoo daily tracker equal-weights the remaining three pillars 1/3 each.)</li>
-      <li><strong>True 5-Sector Equal Risk Budgeting &amp; 1.0× Unlevered Cap:</strong> Allocate an equal <code>20%</code> risk budget to each of the five sectors (Metals, Energy, Grains, Softs, Livestock), inversely weighted by 60-day realized volatility within each sector, with total portfolio gross exposure capped strictly at <code>1.0×</code> (zero leverage).</li>
-      <li><strong>Monthly Rebalance, 20% Deadband (<code>H1</code>) &amp; 10% Portfolio Vol Cap:</strong> Rebalance on the first trading session of each month, skipping same-side weight adjustments below 20% to keep turnover low (~3×/yr), and apply a causal 20-day realized portfolio volatility ceiling of <code>10%</code> annualized to scale down automatically during macro shocks (such as March 2020).</li>
-      <li><strong>VRP-Gated Commodity Wheel + Sector &amp; Quote Gates (Assignments 1, 2 &amp; 4):</strong> Across 10→17 point-in-time option-verified commodities (2016–2026), write monthly ~20Δ options only when <code>VRP = IV − RV20 ≥ +2.0%</code>, capped at <strong>max 2 short options per sector (<code>O4b</code>)</strong>, sized linearly by VRP (<code>V2e</code>), and passing the Assignment 1/4 quote filter (<code>BID &gt; 0</code>, spread ≤ 20% of midpoint, <code>OI &gt; 0</code>). Write 20Δ covered calls on long futures positions and 20Δ cash-secured puts on sideways markets (<code>|3H trend| ≤ 0.35</code>); hold to expiry.</li>
-      <li><strong>Roll-Adjusted Accounting &amp; Causal Execution:</strong> All signals use data strictly through <code>T−1</code>. Institutional 11-year LSEG backtests (<code>2016–2026</code>) use true roll-adjusted Bloomberg Commodity Excess-Return subindices (<code>.BCOM*</code>), charging 5 bps/side on futures (stress-tested at 10 bps, 15 bps, and <code>T+2</code> delay) and 5 bps + 5% half-spread on options (tested at <code>2×</code>).</li>
-    </ol>
-  </section>
-
-  <section aria-labelledby="perf-title">
-    <h2 id="perf-title">How large is the edge? · 11-year (2016–2026) roll-jump &amp; regime exploration</h2>
-    <p id="estimate"></p>
-    <p id="roll-audit-note" class="finding"></p>
-    <div id="equity-chart" class="backtest-chart" aria-label="Daily Yahoo 11-year 22-commodity cumulative net performance"></div>
-
-    <h3>Futures core exploration across 22 U.S. commodities (LSEG roll-adjusted <code>.BCOM*</code>, 2016–2026, <span id="lseg-asof">loading…</span>)</h3>
-    <p>All futures architectures were evaluated across an <strong>8-year in-sample window (2016–2023)</strong>—covering both the <strong>2016–2019 deflationary/choppy bear market</strong> and the <strong>2020–2023 COVID/inflation boom</strong>—and verified out-of-sample on untouched <strong>2024–2026</strong> data at <code>1×</code> (5 bps) and <code>2×</code> (10 bps) costs.</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="11-year 22-commodity futures exploration ladder">
-      <table id="ablation-table">
-        <thead>
-          <tr>
-            <th scope="col">Futures architecture (22 U.S. markets)</th>
-            <th scope="col" class="num">16–19 Sh<br><small>Bear/Chop</small></th>
-            <th scope="col" class="num">IS Sharpe<br><small>2016–23</small></th>
-            <th scope="col" class="num">OOS Sharpe<br><small>2024–26</small></th>
-            <th scope="col" class="num">OOS @2x<br><small>10 bps</small></th>
-            <th scope="col" class="num">Full CAGR<br><small>2016–26</small></th>
-            <th scope="col" class="num">Full Vol</th>
-            <th scope="col" class="num">Full Sharpe</th>
-            <th scope="col" class="num">Max DD</th>
-            <th scope="col" class="num">Turnover</th>
+            <th scope="col" class="num">Products</th>
+            <th scope="col" class="num">Long</th>
+            <th scope="col" class="num">Short</th>
+            <th scope="col" class="num">Sideways</th>
+            <th scope="col" class="num">Live Net Weight</th>
+            <th scope="col" class="num">Risk Budget</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -189,177 +163,91 @@
     </div>
 
     <details>
-      <summary>Governance &amp; robustness audits (prefix invariance, 1×/2×/3× costs, T+2 delay, 5-sector attribution &amp; 11 calendar years)</summary>
-      <p id="gov-summary"></p>
-      <div class="two-col">
-        <div>
-          <h4>5-Sector attribution (Capstone Core <code>U7e</code>, 2016–2026)</h4>
-          <table id="attr-table">
-            <thead>
-              <tr>
-                <th scope="col">Sector</th>
-                <th scope="col" class="num">Products</th>
-                <th scope="col" class="num">Ann. Contrib</th>
-                <th scope="col" class="num">Avg Gross Wt</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div>
-          <h4>Calendar-year net returns (2016–2026 <code>.BCOM*</code>)</h4>
-          <table id="yearly-table">
-            <thead>
-              <tr>
-                <th scope="col">Year</th>
-                <th scope="col" class="num">EW Long</th>
-                <th scope="col" class="num">Old F11</th>
-                <th scope="col" class="num">U7e Core</th>
-                <th scope="col" class="num">U7e + Wheel</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </details>
-  </section>
-
-  <section aria-labelledby="options-title">
-    <h2 id="options-title">Futures + Options exploration (2016–2026 across 10→17 option-verified commodities)</h2>
-    <p>Using LSEG continuous CME/ICE ATM option IVs starting in <strong>2014–2015</strong> for 10 core Metals, Energy, and Softs markets and expanding point-in-time to <strong>17 commodities</strong> as Grains and Copper continuous series launch (2019–2023), we systematically tested <strong>eight distinct futures + options overlays</strong> on top of the <code>U7e</code> core—retaining only sleeves that improve IS and OOS risk-adjusted performance at <code>1×</code> and <code>2×</code> costs and archiving every falsified attempt honestly.</p>
-
-    <h3>1. Complete 11-year Futures + Options attempt matrix (2016–2026 · LSEG roll-adjusted futures + CME/ICE IV)</h3>
-    <div id="lseg-overlay-chart" class="backtest-chart" aria-label="11-year 22-commodity equal-factor core with VRP Commodity Wheel and VTS filter"></div>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="11-year futures plus options exploration matrix">
-      <table id="overlay-table">
-        <thead>
-          <tr>
-            <th scope="col">Futures + Options Attempt</th>
-            <th scope="col">Verdict</th>
-            <th scope="col" class="num">Trades</th>
-            <th scope="col" class="num">Stand. Sh</th>
-            <th scope="col" class="num">CAGR</th>
-            <th scope="col" class="num">Vol</th>
-            <th scope="col" class="num">Full Sh</th>
-            <th scope="col" class="num">@2x Sh</th>
-            <th scope="col" class="num">IS Sh<br><small>16–23</small></th>
-            <th scope="col" class="num">OOS Sh<br><small>24–26</small></th>
-            <th scope="col" class="num">Max DD</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <p id="wheel-put-note" class="finding"></p>
-    <p class="note"><strong>What was falsified across 2016–2026 (and why):</strong> (1) <em>Defined-Risk Iron Condors (O4c: 20Δ short + 5Δ long wings)</em> turned negative at <code>2×</code> costs because paying spreads on four legs eats tiny 5Δ wing value; (2) <em>Stretched Covered Collars (O5)</em> dragged CAGR from +6.15% to +5.77% and OOS Sharpe from +0.916 to +0.801 by overpaying commodity put skew; (3) <em>Cheap-IV Tail Put Hedges (O6: 15Δ long put when VRP ≤ −2%)</em> had a 10.5% win rate and dragged IS and full-sample Sharpe; (4) <em>Roll-drift-filtered puts without sideways neutrality</em> failed in macro shocks; and (5) <em>Assignment 3 Commodity PMCC</em> as a default futures replacement underperformed because exchange futures margin (~5%–10%) beats 6M ITM call debit plus theta and spreads.</p>
-
-    <h3>2. Live contract-matched CME Call &amp; Put quotes + Assignment 1/4 quote gate (<span id="live-opt-date">2026-12-09</span>)</h3>
-    <div class="inline-controls">
-      <label>Option leg <select id="live-opt-side"><option value="calls">Calls · Covered-Call phase (~5% OTM)</option><option value="puts">Puts · Wheel cash-secured phase (~6% OTM)</option></select></label>
-      <span class="note">Gate rule: <code>BID &gt; 0</code>, spread ≤ 20% of midpoint, <code>OI &gt; 0</code>.</span>
-    </div>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Live matched CME listed option quotes from LSEG">
-      <table id="live-options-table">
-        <thead>
-          <tr>
-            <th scope="col">Market</th>
-            <th scope="col">Sector</th>
-            <th scope="col">Option RIC</th>
-            <th scope="col">Underlying</th>
-            <th scope="col" class="num">Fut Settle</th>
-            <th scope="col" class="num">Strike (OTM)</th>
-            <th scope="col">Expiry (DTE)</th>
-            <th scope="col" class="num">Bid / Ask</th>
-            <th scope="col" class="num">Spread %</th>
-            <th scope="col" class="num">Settle (% F)</th>
-            <th scope="col" class="num">OI</th>
-            <th scope="col">Quote Gate</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-
-    <h3>3. Structural Greeks across all four course instruments (Assignments 2–4 format)</h3>
-    <div class="table-scroll greeks-table" tabindex="0" role="region" aria-label="Structural Greek exposures across strategy phases">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Greek</th>
-            <th scope="col">Equal-Factor Futures Core</th>
-            <th scope="col">Covered Call (Asgn 2)</th>
-            <th scope="col">Cash-Secured Put (Asgn 4)</th>
-            <th scope="col">Commodity PMCC (Asgn 3)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Delta</th>
-            <td>Linear directional exposure sized by 4-pillar score &amp; 1/vol.</td>
-            <td>+(1 − Δ<sub>call</sub>) ≈ +0.80; upside capped above strike.</td>
-            <td>+|Δ<sub>put</sub>| ≈ +0.20; mild bullish tilt while waiting to acquire at discount.</td>
-            <td>+(Δ<sub>long</sub> − Δ<sub>short</sub>) ≈ +0.55; defined-risk lower delta.</td>
-          </tr>
-          <tr>
-            <th scope="row">Theta</th>
-            <td>Zero option decay (earns positive roll yield in backwardation).</td>
-            <td>Positive theta from short OTM call; harvests VRP when calm.</td>
-            <td>Positive theta from short OTM put; earns carry in sideways markets.</td>
-            <td>Short-call decay helps, long 6M call decay hurts; often net negative.</td>
-          </tr>
-          <tr>
-            <th scope="row">Vega</th>
-            <td>Zero implied-volatility sensitivity.</td>
-            <td>Negative vega; benefits when elevated IV (VRP ≥ +2%) cools.</td>
-            <td>Negative vega; benefits when sideways IV cools, hurt by crash spikes.</td>
-            <td>Net long vega; hurt when high-vol spikes mean-revert.</td>
-          </tr>
-          <tr>
-            <th scope="row">Gamma</th>
-            <td>Zero gamma.</td>
-            <td>Negative gamma near call strike; upside slows in sharp spikes.</td>
-            <td>Negative gamma near put strike; downside accelerates on range breaks.</td>
-            <td>Long-call convexity caps deep downside; short-call gamma caps upside.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <details>
-      <summary>Option decision log (latest 48 booked &amp; skipped cycles) &amp; 17-market CME/ICE VRP + 22-market hurdles</summary>
-      <h4>Recent monthly option decisions (Assignments 2 &amp; 4)</h4>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Recent booked and skipped option decisions">
-        <table id="decisions-table">
+      <summary>View all 22 live commodity weights &amp; next-session order sheet</summary>
+      <p id="orders-meta" class="note"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Live 22-commodity signals and weights">
+        <table id="state-table">
           <thead>
             <tr>
-              <th scope="col">Entry</th>
-              <th scope="col">Expiry</th>
               <th scope="col">Market</th>
-              <th scope="col">Sleeve</th>
-              <th scope="col">Decision</th>
-              <th scope="col" class="num">Strike</th>
-              <th scope="col" class="num">VRP</th>
-              <th scope="col" class="num">Prem</th>
-              <th scope="col" class="num">Net</th>
-              <th scope="col">Outcome / Skip reason</th>
+              <th scope="col">Sector</th>
+              <th scope="col" class="num">3M</th>
+              <th scope="col" class="num">12M</th>
+              <th scope="col" class="num">1Y Skew</th>
+              <th scope="col">Trend</th>
+              <th scope="col" class="num">20d Vol</th>
+              <th scope="col">Position</th>
+              <th scope="col" class="num">Weight</th>
+              <th scope="col">Monthly Option Overlay</th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
-      <div class="two-col" style="margin-top:16px">
+      <p class="note" style="margin-top:10px">Daily proposed order file: <a href="final-project/proposed_orders.json"><code>final-project/proposed_orders.json</code></a> (separate from Assignment 6’s equity orders).</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="perf-title">
+    <h2 id="perf-title">Performance, Trading Costs &amp; Options Verification (2016–2026)</h2>
+    <p id="estimate"></p>
+    <p class="note"><strong>Data distinction:</strong> The 11-year institutional backtest below (<span id="lseg-asof">loading…</span>) uses roll-adjusted LSEG Bloomberg Commodity Excess-Return subindices (<code>.BCOM*</code>) for futures and daily Black-76 mark-to-market pricing on historical CME/ICE ATM implied volatility (10 markets in 2016 expanding to 17 by 2023) for options. The daily auto-updating Yahoo tracker uses unadjusted nearby <code>=F</code> futures without carry.</p>
+
+    <div id="lseg-equity-chart" class="backtest-chart" aria-label="11-year cumulative net performance from 2016 to 2026"></div>
+
+    <div class="table-scroll" style="margin-top:14px" tabindex="0" role="region" aria-label="11-year strategy performance and cost sensitivity">
+      <table id="summary-table">
+        <thead>
+          <tr>
+            <th scope="col">Strategy (22 U.S. Commodities)</th>
+            <th scope="col" class="num">2016–19<br><small>Bear/Chop</small></th>
+            <th scope="col" class="num">In-Sample<br><small>2016–23</small></th>
+            <th scope="col" class="num">Out-of-Sample<br><small>2024–26</small></th>
+            <th scope="col" class="num">Full Sharpe<br><small>1× Cost</small></th>
+            <th scope="col" class="num">Full Sharpe<br><small>2× Cost</small></th>
+            <th scope="col" class="num">CAGR</th>
+            <th scope="col" class="num">Vol</th>
+            <th scope="col" class="num">Max DD</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:20px">Options Overlay Breakdown &amp; What We Left Out</h3>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Options sleeve breakdown">
+      <table id="opt-sleeves-table">
+        <thead>
+          <tr>
+            <th scope="col">Option Sleeve (Monthly 20Δ)</th>
+            <th scope="col">Entry Rule</th>
+            <th scope="col" class="num">Trades</th>
+            <th scope="col" class="num">Win Rate</th>
+            <th scope="col" class="num">Cum. PnL</th>
+            <th scope="col" class="num">Sharpe (1×)</th>
+            <th scope="col" class="num">Sharpe (2×)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="stress-note" class="note"></p>
+    <p class="note"><strong>Option structures tested and dropped:</strong> We also tested calendar spreads, call/put ratio spreads, delta-hedged straddles and strangles, zero-cost collars, iron condors, protective puts, and early 65% profit-taking. Every multi-leg or dynamically re-hedged structure turned negative under 2× commodity option spreads because extra bid-ask crossings and futures re-hedging drag outweighed the volatility risk premium. Keeping only low-leg, hold-to-expiry trades produces cleaner returns and far lower friction.</p>
+
+    <details>
+      <summary>Calendar-year returns (2016–2026) &amp; daily Yahoo proxy curve</summary>
+      <div class="two-col" style="margin-top:10px">
         <div>
-          <h4>17-market LSEG CME/ICE IV vs. 20d RV (2016–2026)</h4>
+          <h4>Calendar-Year Net Returns (LSEG .BCOM*, 2016–2026)</h4>
           <div class="table-scroll" tabindex="0">
-            <table id="vrp-table">
+            <table id="yearly-table">
               <thead>
                 <tr>
-                  <th scope="col">Market (IV start)</th>
-                  <th scope="col" class="num">Avg IV</th>
-                  <th scope="col" class="num">Avg RV</th>
-                  <th scope="col" class="num">Avg VRP</th>
-                  <th scope="col" class="num">CC / Put</th>
+                  <th scope="col">Year</th>
+                  <th scope="col" class="num">EW Long</th>
+                  <th scope="col" class="num">Futures Core</th>
+                  <th scope="col" class="num">Options</th>
+                  <th scope="col" class="num">Full Strategy</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -367,72 +255,69 @@
           </div>
         </div>
         <div>
-          <h4>22-market Yahoo futures break-even hurdles (2016–present)</h4>
-          <div class="table-scroll" tabindex="0">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Market</th>
-                  <th scope="col" class="num">Long Mo.</th>
-                  <th scope="col" class="num">5% Hurdle</th>
-                  <th scope="col" class="num">~20Δ Hurdle</th>
-                </tr>
-              </thead>
-              <tbody id="hurdles"></tbody>
-            </table>
-          </div>
+          <h4>Daily Yahoo Finance Proxy (Carry-Free, 2016–Present)</h4>
+          <div id="yahoo-equity-chart" class="backtest-chart" style="height:340px" aria-label="Daily Yahoo proxy cumulative performance"></div>
         </div>
       </div>
     </details>
-  </section>
 
-  <section aria-labelledby="orders-title">
-    <h2 id="orders-title">Next-session proposed order sheet (22 markets · Assignment 6 pattern)</h2>
-    <p>Each weekday after the close, GitHub Actions validates all 22 Yahoo commodity feeds and writes deterministic proposed tickets to <a href="final-project/proposed_orders.json"><code>final-project/proposed_orders.json</code></a>. Strictly separate from <a href="nightly-orders.html">Assignment 6’s Sanji equity order files</a>.</p>
-    <p id="orders-meta" class="note"></p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Next-session proposed 22-commodity order sheet">
-      <table id="orders-table">
-        <thead>
-          <tr>
-            <th scope="col">Order ID</th>
-            <th scope="col">Market</th>
-            <th scope="col">Sector</th>
-            <th scope="col">Phase</th>
-            <th scope="col">Action</th>
-            <th scope="col" class="num">Cur → Sig Wt</th>
-            <th scope="col" class="num">Ref Close</th>
-            <th scope="col">Option Overlay &amp; Reason</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
     <details>
-      <summary>Inspect raw proposed_orders.json payload (all 22 tickets)</summary>
-      <pre id="orders-json">Loading…</pre>
+      <summary>Live contract-matched CME option quotes (<span id="live-opt-date">2026-12-09</span>) &amp; LSEG OHLC price inspector</summary>
+      <h4>Verified CME Call &amp; Put Quotes (Liquidity Gate: Bid &gt; 0, Spread ≤ 20% of Mid, OI &gt; 0)</h4>
+      <div class="inline-controls">
+        <label>Option leg <select id="live-opt-side">
+          <option value="calls">Calls (~5% OTM)</option>
+          <option value="puts">Puts (~6% OTM)</option>
+        </select></label>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Live matched CME option quotes">
+        <table id="live-options-table">
+          <thead>
+            <tr>
+              <th scope="col">Market</th>
+              <th scope="col">Sector</th>
+              <th scope="col">Option RIC</th>
+              <th scope="col">Underlying</th>
+              <th scope="col" class="num">Fut Settle</th>
+              <th scope="col" class="num">Strike (OTM)</th>
+              <th scope="col">Expiry (DTE)</th>
+              <th scope="col" class="num">Bid / Ask</th>
+              <th scope="col" class="num">Spread %</th>
+              <th scope="col" class="num">Settle (% F)</th>
+              <th scope="col" class="num">OI</th>
+              <th scope="col">Gate</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:18px">LSEG Daily OHLC &amp; 40d / 120d Moving-Average Inspector</h4>
+      <div class="inline-controls">
+        <label>Commodity <select id="candle-market"></select></label>
+        <span id="candle-meta" class="note"></span>
+      </div>
+      <div id="candle-chart" class="backtest-chart" aria-label="LSEG daily OHLC candlestick chart"></div>
     </details>
   </section>
 
   <section aria-labelledby="horizon-title">
-    <h2 id="horizon-title">Time horizon &amp; trade lifetime</h2>
-    <p>My evaluation horizon is <strong>12–36 months</strong>, matching multi-quarter physical inventory cycles, central-bank rate shifts, OPEC+ supply discipline, and Northern/Southern Hemisphere planting-to-harvest seasons across all five commodity sectors. Monthly reviews with a 20% deadband keep futures turnover low (~3×/yr) while the options wheel turns over cleanly on a monthly expiry cycle. I will evaluate live forward results after 12 completed monthly cycles.</p>
+    <h2 id="horizon-title">Horizon, Trade Lifetime &amp; Invalidation Rules</h2>
+    <p><strong>Opportunity horizon:</strong> <strong>12–36 months</strong>, matching multi-quarter physical inventory cycles, OPEC+ supply adjustments, central-bank rate shifts, and agricultural planting-to-harvest seasons. Futures positions rebalance weekly with a 25% deadband to keep turnover low, while options roll on a monthly expiry schedule.</p>
     <p id="lifetime"></p>
-  </section>
 
-  <section aria-labelledby="drop-title">
-    <h2 id="drop-title">When I would drop the thesis</h2>
+    <h3>What Would Prove the Thesis Wrong</h3>
     <ul>
-      <li><strong>All-regime risk-adjusted edge fails:</strong> Over the next 12–24 months, the 22-commodity equal-factor core produces a net Sharpe below <code>0.35</code>, or trails the 22-commodity equal-weight long basket on Sharpe while failing to keep maximum drawdown below half of the benchmark’s drawdown.</li>
-      <li><strong>Factor or sector breadth collapses:</strong> Across 12 completed monthly cycles, fewer than three of the five U.S. commodity sectors contribute positively, or all three active premia (Carry, Skewness, and 12M Value) simultaneously underperform passive risk parity.</li>
-      <li><strong>Options wheel fails its mandate:</strong> After 12 completed monthly cycles tracked with live CME/ICE bid–ask quotes, the combined VRP-gated covered call and neutral-regime wheel put sleeve subtracts net Sharpe after realized spreads, or neutral-regime wheel puts lose their positive net expectancy.</li>
+      <li><strong>Risk-adjusted edge disappears:</strong> Over the next 12–24 months, the strategy delivers a net Sharpe ratio below <code>0.35</code>, or trails an equal-weight long commodity basket on Sharpe while failing to cut maximum drawdown by at least half.</li>
+      <li><strong>Factor breadth breaks down:</strong> Across 12 completed monthly cycles, fewer than three of the five sectors contribute positively, or all three futures books (Trend, Carry, and Cross-Section) simultaneously lose money.</li>
+      <li><strong>Options overlay stops adding value:</strong> Over 12 monthly cycles tracked with live CME/ICE bid–ask quotes, the 3-rule options overlay reduces portfolio Sharpe after realized spreads, or the squeeze-veto rule fails to prevent short-call losses from overwhelming collected premium.</li>
     </ul>
   </section>
 
   <section aria-labelledby="macro-title">
-    <h2 id="macro-title">Why carry, skewness, value, and option VRP persist across U.S. commodities</h2>
-    <p>Spanning all 22 liquid U.S. futures captures five distinct physical supply chains: <strong>Metals</strong> (real rates, USD, central-bank reserves, electrification), <strong>Energy</strong> (OPEC+ supply discipline, refinery crack spreads, seasonal heating/driving stocks), <strong>Grains &amp; Oilseeds</strong> (acreage, drought, biofuel crushing margins), <strong>Softs</strong> (tropical tree-crop and weather cycles in Brazil, West Africa, and India), and <strong>Livestock</strong> (multi-quarter herd expansion and feed-cost cycles). Because physical inventories and supply respond slowly, tight markets trade in backwardation and earn positive <strong>term-structure carry</strong> (<em>Gorton, Hayashi &amp; Rouwenhorst 2013</em>), while oversupplied contango gluts (as in 2016–2019, when fewer than 25% of markets were backwardated) reward <strong>12-month value</strong> (mean reversion toward marginal production cost, <em>Asness, Moskowitz &amp; Pedersen 2013</em>) and penalize fast trend chasing. Across both regimes, investors systematically overpay for positively skewed “lottery-like” upside spikes that mean-revert, generating a persistent <strong>return skewness</strong> premium (<em>Fernandez-Perez et al. 2018</em>). Finally, commercial hedgers pay an insurance premium for exchange-listed options during supply uncertainty, creating persistent Volatility Risk Premium episodes (<code>IV &gt; RV</code>) harvested by VRP-gated 20Δ covered calls and sideways cash-secured puts. Sudden Fed pivots, OPEC surprises, or unexpected USDA/weather shocks remain the main macro risks that can gap prices between monthly reviews.</p>
-    <p>Literature motivation: <a href="https://doi.org/10.1093/rof/rfs019">Gorton, Hayashi &amp; Rouwenhorst (2013)</a> on commodity carry &amp; inventories; <a href="https://doi.org/10.1111/jofi.12021">Asness, Moskowitz &amp; Pedersen (2013)</a> on value &amp; momentum; <a href="https://doi.org/10.1016/j.jbankfin.2017.11.003">Fernandez-Perez et al. (2018)</a> on commodity return skewness; volatility-risk-premium and term-structure option gating adapted from institutional CTA/options research (<code>V7.9</code>).</p>
-    <p class="note">Automation &amp; code: <a href="https://github.com/davidp0717/fintech535/actions/workflows/commodity-tracker.yml">Daily GitHub Actions refresh (22 Yahoo tickers)</a> · <a href="https://github.com/davidp0717/fintech535/tree/main/final-project">Project source code</a></p>
+    <h2 id="macro-title">Macro &amp; Commodity Fundamentals</h2>
+    <p>Physical commodities differ from financial assets because supply adjusts slowly through mines, oil rigs, crop seasons, and livestock herds. When inventories tighten, spot prices rise above deferred contracts (backwardation), rewarding long holders with positive <strong>term-structure carry</strong> (<em>Gorton, Hayashi &amp; Rouwenhorst 2013</em>) and creating persistent multi-month <strong>trends</strong> as shortages take quarters to clear. During oversupplied contango regimes such as 2016–2019, fast trend following whipsaws, but <strong>12-month value</strong> (mean reversion toward marginal production cost, <em>Asness, Moskowitz &amp; Pedersen 2013</em>) and <strong>return skewness</strong> (avoiding lottery-like spikes that revert, <em>Fernandez-Perez et al. 2018</em>) remain positive across sectors. Finally, commercial producers and consumers pay an insurance premium for exchange-listed options during periods of elevated uncertainty, leaving implied volatility above realized volatility on average; gating short calls out of physical squeezes lets the strategy collect that premium without capping sudden supply-shock rallies. Sudden central-bank pivots, OPEC surprises, or severe weather shocks remain the main risks that can gap prices between rebalances.</p>
+    <p class="note">References: <a href="https://doi.org/10.1093/rof/rfs019">Gorton, Hayashi &amp; Rouwenhorst (2013)</a> · <a href="https://doi.org/10.1111/jofi.12021">Asness, Moskowitz &amp; Pedersen (2013)</a> · <a href="https://doi.org/10.1016/j.jbankfin.2017.11.003">Fernandez-Perez et al. (2018)</a> · <a href="https://github.com/davidp0717/fintech535/actions/workflows/commodity-tracker.yml">Daily GitHub Actions workflow</a> · <a href="https://github.com/davidp0717/fintech535/tree/main/final-project">Source code</a></p>
   </section>
 </main>
 </body>
