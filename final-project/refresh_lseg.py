@@ -538,42 +538,9 @@ def build_study(cache_dir: Path, out_path: Path) -> None:
                 "full_strategy": round(100.0 * float((1.0 + r_full_1x.loc[sy]).prod() - 1.0), 2),
             })
 
-    # Live contract-matched CME quotes + OHLC inspector
+    # Live contract-matched CME quotes
     live_calls = json.loads((cache_dir / "lseg_live_calls_5sectors.json").read_text()) if (cache_dir / "lseg_live_calls_5sectors.json").exists() else []
     live_puts = json.loads((cache_dir / "lseg_live_puts_5sectors.json").read_text()) if (cache_dir / "lseg_live_puts_5sectors.json").exists() else []
-
-    ohlc_inspector = {}
-    for nm in NAMES:
-        p_c2 = cache_dir / f"lseg_{C2_MAP[nm]}.csv"
-        p_c1 = cache_dir / f"lseg_{C1_MAP[nm]}.csv"
-        if not p_c2.exists():
-            continue
-        df2 = pd.read_csv(p_c2, index_col=0, parse_dates=True).sort_index()
-        df2.index = pd.to_datetime(df2.index).tz_localize(None)
-        close2 = pd.to_numeric(df2["SETTLE"], errors="coerce").combine_first(pd.to_numeric(df2["TRDPRC_1"], errors="coerce"))
-        open2 = pd.to_numeric(df2["OPEN_PRC"], errors="coerce").combine_first(close2)
-        high2 = pd.to_numeric(df2["HIGH_1"], errors="coerce").combine_first(pd.concat([open2, close2], axis=1).max(axis=1))
-        low2 = pd.to_numeric(df2["LOW_1"], errors="coerce").combine_first(pd.concat([open2, close2], axis=1).min(axis=1))
-        bar_df = pd.DataFrame({
-            "o": open2, "h": high2, "l": low2, "c": close2,
-            "ma40": close2.rolling(40, min_periods=20).mean(),
-            "ma120": close2.rolling(120, min_periods=60).mean(),
-        }).dropna().tail(65)
-        slope_pct = None
-        if p_c1.exists():
-            df1 = pd.read_csv(p_c1, index_col=0, parse_dates=True).sort_index()
-            close1 = pd.to_numeric(df1["SETTLE"], errors="coerce").combine_first(pd.to_numeric(df1["TRDPRC_1"], errors="coerce")).dropna()
-            if len(close1) and len(bar_df):
-                slope_pct = round(100.0 * (float(close1.iloc[-1]) - float(bar_df["c"].iloc[-1])) / float(bar_df["c"].iloc[-1]), 2)
-        ohlc_inspector[nm] = {
-            "sector": SECTORS[nm], "ric": C2_MAP[nm], "front_ric": C1_MAP[nm],
-            "curve_slope_pct": slope_pct,
-            "curve_state": "Backwardation (tight supply)" if (slope_pct is not None and slope_pct > 0) else "Contango (ample supply)",
-            "dates": bar_df.index.strftime("%Y-%m-%d").tolist(),
-            "open": bar_df["o"].round(3).tolist(), "high": bar_df["h"].round(3).tolist(),
-            "low": bar_df["l"].round(3).tolist(), "close": bar_df["c"].round(3).tolist(),
-            "ma40": bar_df["ma40"].round(3).tolist(), "ma120": bar_df["ma120"].round(3).tolist(),
-        }
 
     # Weekly equity curves (2016-01-04 .. as_of)
     r_base = r_full_1x.loc[EVAL_START:]
@@ -601,7 +568,6 @@ def build_study(cache_dir: Path, out_path: Path) -> None:
         },
         "live_option_quotes": live_calls,
         "live_put_quotes": live_puts,
-        "ohlc_inspector": ohlc_inspector,
         "curves": {
             "dates": eq_idx.strftime("%Y-%m-%d").tolist(),
             "ew_long": (((1.0 + r_ew.loc[EVAL_START:]).cumprod().reindex(eq_idx)) * 100.0).round(2).tolist(),
