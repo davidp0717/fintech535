@@ -279,14 +279,12 @@ Promise.all([
   fetch("final-project/proposed_orders.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
 ])
   .then(([tracker, lseg, orders]) => {
-    document.getElementById("asof").textContent =
-      `Daily tracker updated through ${tracker.as_of}` +
-      (lseg ? ` · 11-year LSEG study through ${lseg.as_of}.` : ".");
     renderKpiStrip(tracker, lseg);
     renderDailyTracker(tracker);
     if (lseg) renderLsegStudy(lseg);
     if (orders) renderOrderMeta(orders);
   })
   .catch(() => {
-    document.getElementById("asof").textContent = "Data files could not be loaded right now.";
+    const strip = document.getElementById("kpi-strip");
+    if (strip) strip.textContent = "Data files could not be loaded right now.";
   });
