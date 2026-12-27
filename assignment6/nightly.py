@@ -2,7 +2,7 @@
 import json
 import math
 from pathlib import Path
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import exchange_calendars as xcals
 import pandas as pd
@@ -10,6 +10,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RIC = "GOOGL.O"
 CONID = 208813720
+
+
+class MissingSessions(Exception):
+    """The course feed is awaiting one or more completed sessions."""
 
 
 def session_dates(now):
@@ -64,9 +68,20 @@ def main():
         if closes.index.has_duplicates:
             raise ValueError("Duplicate session dates.")
         expected = calendar.sessions_window(latest, -21)
-        closes = closes.reindex(expected)
-        if len(closes) < 21 or any(not math.isfinite(x) or x <= 0 for x in closes):
-            raise ValueError("Missing or invalid prices in the latest 21 completed sessions.")
+        if closes.empty or len(expected) != 21:
+            raise ValueError("Empty price history or invalid calendar window.")
+        available = closes.loc[closes.index <= latest]
+        if available.empty or any(not math.isfinite(x) or x <= 0 for x in available.tail(21)):
+            raise ValueError("Invalid closing price.")
+        missing = expected.difference(available.index)
+        if len(missing):
+            report["last_available"] = available.index[-1].date().isoformat()
+            report["missing_sessions"] = missing.strftime("%Y-%m-%d").tolist()
+            raise MissingSessions(
+                f"Waiting for Alphabet prices. Latest available close: {report['last_available']}. "
+                f"Missing {len(missing)} of 21 required sessions. No orders generated."
+            )
+        closes = closes.loc[expected]
         orders, fast, slow = decide(closes, target_date)
         report.update(
             status="order" if orders else "no_order",
@@ -78,6 +93,8 @@ def main():
             series=[{"date": d.date().isoformat(), "close": float(c)}
                     for d, c in closes.items()],
         )
+    except MissingSessions as error:
+        report.update(status="waiting", reason=str(error))
     except Exception as error:
         # Never publish service responses, tokens, or credential values.
         report["reason"] = f"Refresh failed ({type(error).__name__}). Orders cleared; inspect the workflow."

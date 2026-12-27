@@ -6,10 +6,14 @@ async function loadOrders() {
     const report = await response.json();
     status.textContent = report.reason;
     document.getElementById("dates").textContent =
-      "Price session " + report.as_of + " · Order session " + report.for +
+      "Required through " + report.as_of + " · Order session " + report.for +
       " · Generated " + new Date(report.generated_at).toLocaleString();
     document.getElementById("orders").textContent = JSON.stringify(report.orders, null, 2);
-    if (report.status === "blocked") return;
+    if (report.status === "blocked" || report.status === "waiting") {
+      document.getElementById("signal-chart").hidden = true;
+      document.getElementById("chart-key").hidden = true;
+      return;
+    }
     document.getElementById("signal").textContent =
       "Latest close $" + report.close.toFixed(2) + " · 5-day average $" +
       report.sma5.toFixed(2) + " · 20-day average $" + report.sma20.toFixed(2);
