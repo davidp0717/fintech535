@@ -157,7 +157,7 @@ w_net   = w_reb.mul((0.10 / pvol).clip(upper=1.0), axis=0)</code></pre>
 
   <section aria-labelledby="tracker-title">
     <h2 id="tracker-title">Daily signal tracker</h2>
-    <p>This chart updates automatically every weekday through GitHub Actions using completed daily commodity closes. You can inspect the five sector averages or pick a single sector to see its underlying contracts.</p>
+    <p>This chart updates each weekday using completed trading days. If Yahoo Finance provides incomplete daily cocoa history, the tracker uses saved closes and the last available hourly price for each missing day. Select a sector to see its individual contracts.</p>
     <div class="inline-controls">
       <label>Chart view <select id="trend-sector-filter">
         <option value="SECTORS">5 Sector Averages</option>

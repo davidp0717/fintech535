@@ -65,6 +65,7 @@ START_EPOCH = 1412121600  # 2014-10-01
 EVAL_START = "2016-01-04"
 OOS_START = "2024-01-02"
 NY = ZoneInfo("America/New_York")
+COCOA_CACHE = Path(__file__).with_name("cocoa-history.json")
 
 
 def next_weekday(d: date) -> date:
@@ -74,23 +75,41 @@ def next_weekday(d: date) -> date:
     return nxt
 
 
-def history(symbol: str, now: datetime, period1: int = START_EPOCH, allow_stale: bool = False) -> pd.Series:
-    period2 = int(now.timestamp()) + 86400
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol)}?period1={period1}&period2={period2}&interval=1d"
+def download_closes(symbol: str, query: str, cutoff: date) -> pd.Series:
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol)}?{query}"
     with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as response:
         data = json.load(response)["chart"]["result"][0]
+    if not data.get("timestamp"):
+        return pd.Series(dtype=float, index=pd.DatetimeIndex([]))
     dates = (
         pd.to_datetime(data["timestamp"], unit="s", utc=True)
         .tz_convert(data["meta"]["exchangeTimezoneName"])
-        .normalize()
         .tz_localize(None)
     )
     series = pd.Series(data["indicators"]["quote"][0]["close"], index=dates, dtype=float)
-    cutoff = now.date() if now.hour >= 19 else now.date() - timedelta(days=1)
     series = series.loc[series.index.date <= cutoff].dropna().sort_index()
-    series = series[~series.index.duplicated(keep="last")]
+    return series.groupby(series.index.normalize()).last()
+
+
+def history(symbol: str, now: datetime, period1: int = START_EPOCH, allow_stale: bool = False) -> pd.Series:
+    period2 = int(now.timestamp()) + 86400
+    cutoff = now.date() if now.hour >= 19 else now.date() - timedelta(days=1)
+    query = f"period1={period1}&period2={period2}&interval=1d"
+    series = download_closes(symbol, query, cutoff)
+    if symbol == MARKETS["Cocoa"]:
+        # Yahoo sometimes supplies only the latest quote for CC=F. Retain the
+        # project's daily archive and use the last hourly print for missing dates.
+        cached = pd.Series(json.loads(COCOA_CACHE.read_text()), dtype=float)
+        cached.index = pd.to_datetime(cached.index)
+        cached = cached.loc[cached.index.date <= cutoff]
+        if len(series) < len(cached) or series.empty:
+            hourly = download_closes(symbol, "range=1mo&interval=1h", cutoff)
+            series = series.combine_first(cached).combine_first(hourly).sort_index()
+            print(f"Restored {symbol} history using cached closes and completed hourly data")
     if series.empty or (not allow_stale and (cutoff - series.index[-1].date()).days > 7):
         raise ValueError(f"Invalid or stale history for {symbol}")
+    if symbol in MARKETS.values() and len(series.loc[:EVAL_START]) < 253:
+        raise ValueError(f"Insufficient pre-2016 history for {symbol}: {len(series)} observations")
     return series
 
 
@@ -161,8 +180,11 @@ def make_5sec_book(sig: pd.DataFrame, vol60: pd.DataFrame, scale_k: float = 1.6,
 
 def main() -> None:
     now = datetime.now(NY)
-    raw = pd.concat({m: history(s, now) for m, s in MARKETS.items()}, axis=1).sort_index()
+    histories = {m: history(s, now) for m, s in MARKETS.items()}
+    raw = pd.concat(histories, axis=1).sort_index()
     prices = raw.loc[raw.index >= "2014-10-01"].ffill(limit=3).dropna()
+    if len(prices.loc[:EVAL_START]) < 253 or (now.date() - prices.index[-1].date()).days > 7:
+        raise ValueError("Insufficient common price history for the commodity tracker")
     if (prices.tail(500) <= 0).any().any():
         raise ValueError("Non-positive recent commodity close observed")
     clean_px = prices.where(prices > 0).ffill()
@@ -185,7 +207,7 @@ def main() -> None:
     p = clean_px.shift(1)
     ma40 = p.rolling(40, min_periods=40).mean()
     ma120 = p.rolling(120, min_periods=120).mean()
-    mom120 = p.pct_change(120)
+    mom120 = p.pct_change(120, fill_method=None)
     trend_state = pd.DataFrame(
         np.select(
             [(p > ma120) & (ma40 > ma120) & (mom120 > 0), (p < ma120) & (ma40 < ma120) & (mom120 < 0)],
@@ -396,12 +418,16 @@ def main() -> None:
     }
 
     path = Path(__file__).with_name("tracker.json")
-    path.with_suffix(".tmp").write_text(json.dumps(output, allow_nan=False) + "\n")
-    path.with_suffix(".tmp").replace(path)
-
-    order_path = Path(__file__).with_name("proposed_orders.json")
-    order_path.with_suffix(".tmp").write_text(json.dumps(order_sheet, allow_nan=False, indent=2) + "\n")
-    order_path.with_suffix(".tmp").replace(order_path)
+    cocoa = {str(day.date()): float(value) for day, value in histories["Cocoa"].items()}
+    files = {
+        path: json.dumps(output, allow_nan=False),
+        path.with_name("proposed_orders.json"): json.dumps(order_sheet, allow_nan=False, indent=2),
+        COCOA_CACHE: json.dumps(cocoa, allow_nan=False, indent=2, sort_keys=True),
+    }
+    for destination, content in files.items():
+        destination.with_suffix(".tmp").write_text(content + "\n")
+        destination.with_suffix(".tmp").replace(destination)
+    order_path = path.with_name("proposed_orders.json")
     print(f"Wrote {path} ({path.stat().st_size:,} bytes) and {order_path} ({order_path.stat().st_size:,} bytes), window={EVAL_START}..{output['as_of']}, Yahoo Sh={output['stats_full']['upgraded']['sharpe']:+.3f}")
 
 
