@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-29T03:19:46.681761+00:00",
-  "as_of": "2026-12-28",
-  "for": "2026-12-29",
+  "generated_at": "2026-12-30T03:14:13.695362+00:00",
+  "as_of": "2026-12-29",
+  "for": "2026-12-30",
   "ric": "GOOGL.O",
   "conid": 208813720,
   "status": "waiting",
-  "reason": "Waiting for Alphabet prices. Latest available close: 2026-12-17. Missing 6 of 21 required sessions. No orders generated.",
+  "reason": "Waiting for Alphabet prices. Latest available close: 2026-12-17. Missing 7 of 21 required sessions. No orders generated.",
   "orders": [],
   "series": [],
   "last_available": "2026-12-17",
@@ -15,6 +15,7 @@
     "2026-12-22",
     "2026-12-23",
     "2026-12-24",
-    "2026-12-28"
+    "2026-12-28",
+    "2026-12-29"
   ]
 }
