@@ -21,8 +21,8 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 7.2,
       "signal_weight_pct": 7.2,
-      "limit_ref": 3588.9,
-      "option_overlay": "20\u0394 Covered Call (VRP +6.3%)",
+      "limit_ref": 3596.7,
+      "option_overlay": "20\u0394 Covered Call (VRP +6.1%)",
       "reason": "Mid-week hold (weekly rebalance; current +7.2% vs target +7.2%)"
     },
     {
@@ -36,7 +36,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 3.7,
       "signal_weight_pct": 3.7,
-      "limit_ref": 42.54,
+      "limit_ref": 42.44,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze",
       "reason": "Mid-week hold (weekly rebalance; current +3.7% vs target +3.7%)"
     },
@@ -51,7 +51,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 2.5,
       "signal_weight_pct": 2.5,
-      "limit_ref": 6.026,
+      "limit_ref": 5.982,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze",
       "reason": "Mid-week hold (weekly rebalance; current +2.5% vs target +2.5%)"
     },
@@ -66,7 +66,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 3.9,
       "signal_weight_pct": 3.9,
-      "limit_ref": 1450.9,
+      "limit_ref": 1465.4,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze",
       "reason": "Mid-week hold (weekly rebalance; current +3.9% vs target +3.9%)"
     },
@@ -81,7 +81,7 @@
       "futures_action": "FLAT",
       "current_weight_pct": -0.2,
       "signal_weight_pct": -0.2,
-      "limit_ref": 80.64,
+      "limit_ref": 80.87,
       "option_overlay": "20\u0394 Strangle if VRP \u2265 3% (Put only in squeeze)",
       "reason": "Mid-week hold (weekly rebalance; current -0.2% vs target -0.2%)"
     },
@@ -96,7 +96,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 3.3,
       "signal_weight_pct": 2.0,
-      "limit_ref": 2.697,
+      "limit_ref": 2.689,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze + Sideways Strangle if VRP \u2265 3%",
       "reason": "Mid-week hold (weekly rebalance; current +3.3% vs target +2.0%)"
     },
@@ -111,7 +111,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 1.1,
       "signal_weight_pct": 1.1,
-      "limit_ref": 2.506,
+      "limit_ref": 2.5,
       "option_overlay": "No option position",
       "reason": "Mid-week hold (weekly rebalance; current +1.1% vs target +1.1%)"
     },
@@ -126,7 +126,7 @@
       "futures_action": "HOLD_SHORT",
       "current_weight_pct": -0.6,
       "signal_weight_pct": -0.6,
-      "limit_ref": 3.144,
+      "limit_ref": 3.129,
       "option_overlay": "No option position",
       "reason": "Mid-week hold (weekly rebalance; current -0.6% vs target -0.6%)"
     },
@@ -141,7 +141,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 0.8,
       "signal_weight_pct": 0.9,
-      "limit_ref": 441.75,
+      "limit_ref": 442.0,
       "option_overlay": "20\u0394 Strangle if VRP \u2265 3% (Put only in squeeze)",
       "reason": "Mid-week hold (weekly rebalance; current +0.8% vs target +0.9%)"
     },
@@ -156,7 +156,7 @@
       "futures_action": "FLAT",
       "current_weight_pct": 0.2,
       "signal_weight_pct": 0.2,
-      "limit_ref": 1268.75,
+      "limit_ref": 1278.5,
       "option_overlay": "20\u0394 Strangle if VRP \u2265 3% (Put only in squeeze)",
       "reason": "Mid-week hold (weekly rebalance; current +0.2% vs target +0.2%)"
     },
@@ -186,7 +186,7 @@
       "futures_action": "HOLD_SHORT",
       "current_weight_pct": -2.2,
       "signal_weight_pct": -2.0,
-      "limit_ref": 589.0,
+      "limit_ref": 588.0,
       "option_overlay": "20\u0394 Covered Put if VRP \u2265 2%",
       "reason": "Mid-week hold (weekly rebalance; current -2.2% vs target -2.0%)"
     },
@@ -201,7 +201,7 @@
       "futures_action": "FLAT",
       "current_weight_pct": -0.4,
       "signal_weight_pct": -0.4,
-      "limit_ref": 59.58,
+      "limit_ref": 59.11,
       "option_overlay": "No option position",
       "reason": "Mid-week hold (weekly rebalance; current -0.4% vs target -0.4%)"
     },
@@ -216,7 +216,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 2.4,
       "signal_weight_pct": 2.3,
-      "limit_ref": 342.2,
+      "limit_ref": 341.0,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze",
       "reason": "Mid-week hold (weekly rebalance; current +2.4% vs target +2.3%)"
     },
@@ -246,7 +246,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 1.3,
       "signal_weight_pct": 1.3,
-      "limit_ref": 281.45,
+      "limit_ref": 282.0,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze",
       "reason": "Mid-week hold (weekly rebalance; current +1.3% vs target +1.3%)"
     },
@@ -261,7 +261,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 0.6,
       "signal_weight_pct": 0.6,
-      "limit_ref": 5167.0,
+      "limit_ref": 5222.0,
       "option_overlay": "No option position",
       "reason": "Mid-week hold (weekly rebalance; current +0.6% vs target +0.6%)"
     },
@@ -291,7 +291,7 @@
       "futures_action": "FLAT",
       "current_weight_pct": 0.3,
       "signal_weight_pct": 0.3,
-      "limit_ref": 121.8,
+      "limit_ref": 118.1,
       "option_overlay": "No option position",
       "reason": "Mid-week hold (weekly rebalance; current +0.3% vs target +0.3%)"
     },
@@ -306,7 +306,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 7.3,
       "signal_weight_pct": 6.5,
-      "limit_ref": 228.1,
+      "limit_ref": 223.9,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze + Sideways Strangle if VRP \u2265 3%",
       "reason": "Mid-week hold (weekly rebalance; current +7.3% vs target +6.5%)"
     },
@@ -321,7 +321,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 4.6,
       "signal_weight_pct": 4.6,
-      "limit_ref": 326.45,
+      "limit_ref": 331.15,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze",
       "reason": "Mid-week hold (weekly rebalance; current +4.6% vs target +4.6%)"
     },
@@ -336,7 +336,7 @@
       "futures_action": "HOLD_LONG",
       "current_weight_pct": 6.6,
       "signal_weight_pct": 5.0,
-      "limit_ref": 55.7,
+      "limit_ref": 55.65,
       "option_overlay": "20\u0394 Covered Call if VRP \u2265 2% and no squeeze",
       "reason": "Mid-week hold (weekly rebalance; current +6.6% vs target +5.0%)"
     }
